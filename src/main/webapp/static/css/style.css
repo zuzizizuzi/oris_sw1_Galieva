@@ -1,0 +1,404 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Raleway:wght@300;400;500;600&display=swap');
+
+:root {
+    /* Фоновые тона: мягкий сумеречно-графитовый оттенок */
+    --bg-main: #141521;
+    --bg-surface: #1b1d2c;
+    --bg-subtle: #23263a;
+
+    /* Контуры: строгие холодные slate-линии */
+    --border-color: #2e334d;
+    --border-active: #484f74;
+
+    /* Типографика */
+    --text-primary: #edeef5;
+    --text-secondary: #9da3bc;
+    --text-muted: #676e8a;
+
+    /* Астро-акцент: благородный матовый аметист/лаванда (без неона) */
+    --accent: #a594d6;
+    --accent-dim: rgba(165, 148, 214, 0.12);
+    --accent-hover: #b9aadc;
+
+    --font-heading: 'Cormorant Garamond', serif;
+    --font-body: 'Raleway', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Навигация и шапка */
+.site-header {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.main-nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.main-nav a:hover {
+    color: var(--accent-hover);
+}
+
+.nav-link-active {
+    color: var(--accent) !important;
+}
+
+.auth-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-left: 1px solid var(--border-color);
+    padding-left: 24px;
+}
+
+.user-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.user-name {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* Контентная зона */
+.page-content {
+    flex: 1;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 32px;
+}
+
+.page-title {
+    font-family: var(--font-heading);
+    font-size: 38px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.page-caption {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 40px;
+}
+
+/* Блок калькулятора узлов */
+.calc-section {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 32px;
+    margin-bottom: 48px;
+}
+
+.calc-row {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 36px;
+}
+
+.matrix-results {
+    border-left: 1px solid var(--border-color);
+    padding-left: 36px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.matrix-item {
+    border: 1px solid var(--border-color);
+    padding: 18px;
+    background-color: var(--bg-main);
+}
+
+.matrix-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.matrix-val {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    color: var(--accent);
+}
+
+/* Скелетон для AJAX */
+.skeleton-box {
+    background: linear-gradient(90deg, var(--bg-main) 25%, var(--bg-subtle) 50%, var(--bg-main) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shift 1.4s infinite;
+}
+
+@keyframes skeleton-shift {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Каталог услуг */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+}
+
+.service-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+}
+
+.card-title {
+    font-family: var(--font-heading);
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+}
+
+.card-match {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background-color: var(--accent-dim);
+    white-space: nowrap;
+}
+
+.card-body {
+    flex: 1;
+    margin-bottom: 24px;
+}
+
+.card-description {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.card-footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meta-author {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.meta-price {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Кнопки и формы */
+.btn-primary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 10px 20px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: 0;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent);
+    color: var(--bg-main);
+}
+
+.btn-block {
+    width: 100%;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-active);
+    color: var(--text-primary);
+    padding: 14px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+}
+
+.btn-block:hover {
+    background-color: var(--accent);
+    color: var(--bg-main);
+    border-color: var(--accent);
+}
+
+.form-shell {
+    max-width: 440px;
+    margin: 40px auto;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 36px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 12px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    border-radius: 0;
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: var(--accent);
+}
+
+.alert-message {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    font-size: 13px;
+    margin-bottom: 20px;
+    color: var(--text-secondary);
+}
+
+/* Таблицы администрирования / CRUD */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    background-color: var(--bg-surface);
+}
+
+.data-table th, .data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+    font-size: 14px;
+}
+
+.data-table th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+/* Подвал */
+.site-footer {
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    padding: 32px;
+    margin-top: auto;
+}
+
+.footer-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.footer-nav {
+    display: flex;
+    gap: 24px;
+}
+
+.footer-nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.footer-nav a:hover {
+    color: var(--accent);
+}
