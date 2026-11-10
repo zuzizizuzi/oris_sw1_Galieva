@@ -27,8 +27,31 @@
                     <input type="number" id="price" name="price" class="form-input" placeholder="3000" min="100" step="50" required>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label for="specializationId">Ключевой Аркан (1-22)</label>
-                    <input type="number" id="specializationId" name="specializationId" class="form-input" min="1" max="22" value="1" required>
+                    <label for="specializationId">Ключевой Аркан специализации</label>
+                    <select id="specializationId" name="specializationId" class="form-input" style="cursor: pointer;">
+                        <option value="1">1. Маг (Лидерство и созидание)</option>
+                        <option value="2">2. Верховная Жрица (Интуиция и тайна)</option>
+                        <option value="3">3. Императрица (Изобилие и семья)</option>
+                        <option value="4">4. Император (Власть и бизнес)</option>
+                        <option value="5">5. Иерофант (Обучение и закон)</option>
+                        <option value="6">6. Влюбленные (Отношения и любовь)</option>
+                        <option value="7">7. Колесница (Движение и победа)</option>
+                        <option value="8">8. Справедливость (Кармический баланс)</option>
+                        <option value="9">9. Отшельник (Мудрость и глубина)</option>
+                        <option value="10">10. Колесо Фортуны (Удача и денежный поток)</option>
+                        <option value="11">11. Сила (Энергия и страсть)</option>
+                        <option value="12">12. Повешенный (Психология и новый взгляд)</option>
+                        <option value="13">13. Трансформация (Перерождение и перемены)</option>
+                        <option value="14">14. Умеренность (Гармония и исцеление)</option>
+                        <option value="15">15. Дьявол (Большие деньги и влияние)</option>
+                        <option value="16">16. Башня (Освобождение и прорыв)</option>
+                        <option value="17">17. Звезда (Таланты и сцена)</option>
+                        <option value="18">18. Луна (Подсознание и эзотерика)</option>
+                        <option value="19">19. Солнце (Процветание и успех)</option>
+                        <option value="20">20. Страшный Суд (Родовая карма и призвание)</option>
+                        <option value="21">21. Мир (Глобализация и свобода)</option>
+                        <option value="22">22. Шут (Обнуление и легкий старт)</option>
+                    </select>
                 </div>
             </div>
 
