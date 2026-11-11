@@ -48,15 +48,19 @@ class DestinyMatrixRepositoryTest {
             when(connection.prepareStatement(anyString())).thenReturn(preparedStatement);
             when(preparedStatement.executeQuery()).thenReturn(resultSet);
 
-            // Имитируем одну запись в выборке
+            // Имитируем одну запись из таблицы с актуальными названиями колонок
             when(resultSet.next()).thenReturn(true, false);
             when(resultSet.getLong("id")).thenReturn(100L);
             when(resultSet.getLong("user_id")).thenReturn(1L);
+            when(resultSet.getString("label")).thenReturn("Моя Матрица");
             when(resultSet.getDate("birth_date")).thenReturn(Date.valueOf(LocalDate.of(2003, 5, 20)));
             when(resultSet.getInt("portrait_arcana")).thenReturn(20);
             when(resultSet.getInt("talent_arcana")).thenReturn(5);
-            when(resultSet.getInt("year_arcana")).thenReturn(5);
-            when(resultSet.getInt("center_arcana")).thenReturn(12);
+            when(resultSet.getInt("material_arcana")).thenReturn(5);
+            when(resultSet.getInt("comfort_zone_arcana")).thenReturn(12);
+            when(resultSet.getInt("karmic_tail_1")).thenReturn(3);
+            when(resultSet.getInt("karmic_tail_2")).thenReturn(15);
+            when(resultSet.getInt("karmic_tail_3")).thenReturn(18);
             when(resultSet.getTimestamp("calculated_at")).thenReturn(Timestamp.valueOf(LocalDateTime.now()));
 
             List<DestinyMatrix> matrices = matrixRepository.findByUserId(1L);
@@ -86,10 +90,15 @@ class DestinyMatrixRepositoryTest {
 
             DestinyMatrix matrixToSave = new DestinyMatrix();
             matrixToSave.setUserId(1L);
+            matrixToSave.setLabel("Моя натальная карта");
             matrixToSave.setBirthDate(LocalDate.of(1995, 8, 15));
             matrixToSave.setPortraitArcana(15);
             matrixToSave.setTalentArcana(8);
+            matrixToSave.setMaterialArcana(6);
             matrixToSave.setComfortZoneArcana(7);
+            matrixToSave.setKarmicTail1(11);
+            matrixToSave.setKarmicTail2(18);
+            matrixToSave.setKarmicTail3(6);
 
             DestinyMatrix savedMatrix = matrixRepository.save(matrixToSave);
 

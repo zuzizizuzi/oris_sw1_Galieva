@@ -1,21 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Raleway:wght@300;400;500;600&display=swap');
 
 :root {
-    /* Фоновые тона: мягкий сумеречно-графитовый оттенок */
+    /* Палитра темы */
     --bg-main: #141521;
     --bg-surface: #1b1d2c;
     --bg-subtle: #23263a;
 
-    /* Контуры: строгие холодные slate-линии */
     --border-color: #2e334d;
     --border-active: #484f74;
 
-    /* Типографика */
     --text-primary: #edeef5;
     --text-secondary: #9da3bc;
     --text-muted: #676e8a;
 
-    /* Астро-акцент: благородный матовый аметист/лаванда (без неона) */
     --accent: #a594d6;
     --accent-dim: rgba(165, 148, 214, 0.12);
     --accent-hover: #b9aadc;
@@ -24,6 +21,7 @@
     --font-body: 'Raleway', sans-serif;
 }
 
+/* Базовый сброс */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -42,7 +40,7 @@ body {
     flex-direction: column;
 }
 
-/* Навигация и шапка */
+/* Шапка и навигация */
 .site-header {
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
@@ -79,12 +77,10 @@ body {
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+    transition: color 0.2s ease;
 }
 
-.main-nav a:hover {
-    color: var(--accent-hover);
-}
-
+.main-nav a:hover,
 .nav-link-active {
     color: var(--accent) !important;
 }
@@ -107,7 +103,7 @@ body {
     font-weight: 500;
 }
 
-/* Контентная зона */
+/* Основная контентная область */
 .page-content {
     flex: 1;
     max-width: 1240px;
@@ -131,71 +127,88 @@ body {
     margin-bottom: 40px;
 }
 
-/* Блок калькулятора узлов */
+/* Интерактивный калькулятор матрицы */
 .calc-section {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     padding: 32px;
-    margin-bottom: 48px;
+    margin-bottom: 40px;
 }
 
-.calc-row {
+.calc-wrapper {
     display: grid;
     grid-template-columns: 280px 1fr;
-    gap: 36px;
+    gap: 32px;
+    align-items: start;
 }
 
-.matrix-results {
-    border-left: 1px solid var(--border-color);
-    padding-left: 36px;
+.nodes-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
 }
 
-.matrix-item {
+.node-box {
     border: 1px solid var(--border-color);
-    padding: 18px;
-    background-color: var(--bg-main);
+    background: rgba(255, 255, 255, 0.02);
+    padding: 16px;
 }
 
-.matrix-label {
+.node-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.node-value {
+    font-size: 28px;
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+}
+
+.node-title {
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 4px;
+    min-height: 16px;
+}
+
+.comfort-description-box {
+    display: none;
+    margin-top: 20px;
+    padding: 16px;
+    border-left: 2px solid var(--accent);
+    background: rgba(201, 168, 124, 0.04);
+}
+
+.comfort-description-header {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-}
-
-.matrix-val {
-    font-family: var(--font-heading);
-    font-size: 28px;
     color: var(--accent);
+    margin-bottom: 4px;
 }
 
-/* Скелетон для AJAX */
-.skeleton-box {
-    background: linear-gradient(90deg, var(--bg-main) 25%, var(--bg-subtle) 50%, var(--bg-main) 75%);
-    background-size: 200% 100%;
-    animation: skeleton-shift 1.4s infinite;
+.comfort-description-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
 }
 
-@keyframes skeleton-shift {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-}
-
-/* Каталог услуг */
-.catalog-grid {
+/* Каталог и карточки услуг */
+.catalog-grid,
+.services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 24px;
 }
 
 .service-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-radius: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -266,7 +279,7 @@ body {
     color: var(--text-primary);
 }
 
-/* Кнопки и формы */
+/* Формы, кнопки, уведомления */
 .btn-primary {
     background: transparent;
     color: var(--accent);
@@ -277,7 +290,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.1em;
     cursor: pointer;
-    border-radius: 0;
+    transition: all 0.2s ease;
 }
 
 .btn-primary:hover {
@@ -285,8 +298,12 @@ body {
     color: var(--bg-main);
 }
 
+.btn-calc,
 .btn-block {
     width: 100%;
+}
+
+.btn-block {
     background-color: var(--bg-subtle);
     border: 1px solid var(--border-active);
     color: var(--text-primary);
@@ -295,6 +312,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.12em;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .btn-block:hover {
@@ -332,8 +350,8 @@ body {
     padding: 12px 14px;
     font-family: var(--font-body);
     font-size: 14px;
-    border-radius: 0;
     outline: none;
+    transition: border-color 0.2s ease;
 }
 
 .form-input:focus {
@@ -341,7 +359,7 @@ body {
 }
 
 .alert-message {
-    padding: 12px;
+    padding: 12px 16px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-subtle);
     font-size: 13px;
@@ -349,7 +367,7 @@ body {
     color: var(--text-secondary);
 }
 
-/* Таблицы администрирования / CRUD */
+/* Таблицы управления (CRUD мастера) */
 .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -357,7 +375,8 @@ body {
     background-color: var(--bg-surface);
 }
 
-.data-table th, .data-table td {
+.data-table th,
+.data-table td {
     padding: 14px 16px;
     border-bottom: 1px solid var(--border-color);
     text-align: left;
@@ -397,6 +416,7 @@ body {
 .footer-nav a {
     color: var(--text-muted);
     text-decoration: none;
+    transition: color 0.2s ease;
 }
 
 .footer-nav a:hover {
