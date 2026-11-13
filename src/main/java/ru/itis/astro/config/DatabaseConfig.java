@@ -59,7 +59,7 @@ public class DatabaseConfig {
 
         // Ограничения и тайм-ауты пула
         int poolSize = Integer.parseInt(props.getProperty("db.pool.size", "10"));
-        config.setMaximumPoolSize(10);
+        config.setMaximumPoolSize(poolSize);
         config.setConnectionTimeout(30000); // 30 секунд ожидания свободного коннекта
         config.setIdleTimeout(600000);      // 10 минут простоя до очистки неактивного коннекта
         config.setMaxLifetime(1800000);     // 30 минут максимального жизненного цикла одного коннекта

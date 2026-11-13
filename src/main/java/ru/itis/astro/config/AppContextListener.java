@@ -24,23 +24,23 @@ public class AppContextListener implements ServletContextListener {
         log.info("Инициализация ServletContext и регистрация зависимостей...");
         ServletContext ctx = sce.getServletContext();
 
-        // 1. Инициализация пула HikariCP
+        //Инициализация пула HikariCP
         DatabaseConfig.getDataSource();
 
-        // 2. Репозитории
+        //Репозитории
         UserRepository userRepo = new UserRepository();
         AstroServiceRepository serviceRepo = new AstroServiceRepository();
         DestinyMatrixRepository matrixRepo = new DestinyMatrixRepository();
 
-        // 3. Расчётные модули
+        //Расчётные модули
         MatrixCalculatorService matrixCalculator = new MatrixCalculatorService();
         AstroMatchingService astroMatching = new AstroMatchingService();
 
-        // 4. Прикладные сервисы
+        //Прикладные сервисы
         UserService userService = new UserService(userRepo, matrixRepo, matrixCalculator);
         CatalogService catalogService = new CatalogService(serviceRepo, userRepo, matrixRepo, astroMatching);
 
-        // 5. Сохранение в ServletContext (IoC контейнер приложения)
+        //Сохранение в ServletContext (IoC контейнер приложения)
         ctx.setAttribute("userRepository", userRepo);
         ctx.setAttribute("astroServiceRepository", serviceRepo);
         ctx.setAttribute("destinyMatrixRepository", matrixRepo);
