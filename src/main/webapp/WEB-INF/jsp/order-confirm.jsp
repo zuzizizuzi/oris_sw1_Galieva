@@ -1,46 +1,35 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: Surface
-  Date: 10.11.2026
-  Time: 14:50
-  To change this template use File | Settings | File Templates.
---%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="astro" tagdir="/WEB-INF/tags" %>
 
 <astro:layout title="Оформление заказа">
-    <div class="form-shell" style="max-width: 560px;">
+    <div class="form-shell form-shell-lg">
         <c:choose>
             <c:when test="${isSuccess}">
-                <h1 class="page-title" style="font-size: 26px; text-align: center; color: var(--accent); margin-bottom: 16px;">
-                    Заявка принята
-                </h1>
-                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 28px; font-size: 14px; line-height: 1.6;">
+                <h1 class="page-title page-title-accent">Заявка принята</h1>
+                <p class="success-text">
                     Ваш запрос и расчет узлов матрицы переданы мастеру. Разбор поступит после анализа карты.
                 </p>
-                <div style="text-align: center;">
-                    <a href="${pageContext.request.contextPath}/catalog" class="btn-primary" style="text-decoration: none; display: inline-block;">
+                <div class="text-center">
+                    <a href="${pageContext.request.contextPath}/catalog" class="btn-primary btn-link-inline">
                         Вернуться в каталог
                     </a>
                 </div>
             </c:when>
 
             <c:otherwise>
-                <h1 class="page-title" style="font-size: 26px; margin-bottom: 8px;">Подтверждение услуги</h1>
-                <p class="page-caption" style="margin-bottom: 24px;">Передача натальных данных специалисту</p>
+                <h1 class="page-title page-title-sm">Подтверждение услуги</h1>
+                <p class="page-caption page-caption-compact">Передача натальных данных специалисту</p>
 
-                <div style="border: 1px solid var(--border-color); background-color: var(--bg-main); padding: 20px; margin-bottom: 24px;">
-                    <div style="font-family: var(--font-heading); font-size: 22px; color: var(--text-primary); margin-bottom: 6px;">
-                            ${serviceItem.title}
-                    </div>
-                    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.5;">
-                            ${serviceItem.description}
-                    </div>
-                    <div style="font-size: 18px; font-weight: 600; color: var(--accent);">
-                            ${serviceItem.price} ₽
-                    </div>
+                <div class="order-summary-box">
+                    <div class="order-summary-title"><c:out value="${serviceItem.title}"/></div>
+                    <div class="order-summary-desc"><c:out value="${serviceItem.description}"/></div>
+                    <div class="order-summary-price"><c:out value="${serviceItem.price}"/> ₽</div>
                 </div>
+
+                <c:if test="${param.error == 'empty_question'}">
+                    <div class="alert-message">Пожалуйста, напишите суть вашего вопроса (поле не может состоять только из пробелов).</div>
+                </c:if>
 
                 <form method="post" action="${pageContext.request.contextPath}/order">
                     <input type="hidden" name="serviceId" value="${serviceItem.id}">

@@ -5,6 +5,17 @@
 <astro:layout title="Управление услугами">
     <h1 class="page-title">Кабинет мастера: Управление услугами</h1>
     <p class="page-caption">Добавление, редактирование статуса, удаление консультаций и работа с заявками клиентов</p>
+    <c:if test="${param.error == 'has_orders'}">
+        <div class="alert-message">
+            Нельзя удалить услугу, по которой уже есть оформленные заказы. Нажмите «В архив», чтобы скрыть её из каталога.
+        </div>
+    </c:if>
+
+    <c:if test="${param.error == 'empty_fields'}">
+        <div class="alert-message">
+            Название и описание услуги не могут быть пустыми или состоять только из пробелов.
+        </div>
+    </c:if>
 
     <section class="calc-section section-block">
         <h2 class="section-heading">Новая услуга</h2>
@@ -67,7 +78,7 @@
             <table class="data-table section-block">
                 <thead>
                 <tr>
-                    <th class="col-id">ID</th>
+                    <th class="col-id">№</th>
                     <th>Название</th>
                     <th>Стоимость</th>
                     <th>Статус</th>
@@ -75,9 +86,9 @@
                 </tr>
                 </thead>
                 <tbody>
-                <c:forEach items="${masterServices}" var="srv">
+                <c:forEach items="${masterServices}" var="srv" varStatus="loop">
                     <tr>
-                        <td class="col-id"><c:out value="${srv.id}"/></td>
+                        <td class="col-id"><c:out value="${loop.count}"/></td>
                         <td>
                             <div class="item-title"><c:out value="${srv.title}"/></div>
                             <div class="item-subtext"><c:out value="${srv.description}"/></div>
@@ -125,19 +136,19 @@
                 <thead>
                 <tr>
                     <th class="col-id">№</th>
-                    <th>Услуга / Матрица</th>
+                    <th>Детали заказа</th>
                     <th>Вопрос клиента</th>
                     <th>Статус</th>
                     <th class="col-reply">Разбор мастера</th>
                 </tr>
                 </thead>
                 <tbody>
-                <c:forEach items="${incomingOrders}" var="ord">
+                <c:forEach items="${incomingOrders}" var="ord" varStatus="loop">
                     <tr>
-                        <td class="col-id">#<c:out value="${ord.id}"/></td>
+                        <td class="col-id"><c:out value="${loop.count}"/></td>
                         <td>
-                            <div class="item-title">Услуга ID: <c:out value="${ord.serviceId}"/></div>
-                            <div class="item-subtext">Матрица ID: <c:out value="${ord.matrixId}"/> • <c:out value="${ord.priceAtPurchase}"/> ₽</div>
+                            <div class="item-title">Заявка #<c:out value="${loop.count}"/></div>
+                            <div class="item-subtext">Стоимость: <c:out value="${ord.priceAtPurchase}"/> ₽</div>
                         </td>
                         <td class="item-title"><c:out value="${ord.clientQuestion}"/></td>
                         <td>

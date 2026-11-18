@@ -113,10 +113,11 @@ public class OrderServlet extends HttpServlet {
             }
 
             String questionRaw = req.getParameter("question");
-            String clientQuestion = (questionRaw != null && !questionRaw.isBlank())
-                    ? questionRaw.trim()
-                    : "Консультация по матрице";
-
+            if (questionRaw == null || questionRaw.trim().isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/order?serviceId=" + serviceId + "&error=empty_question");
+                return;
+            }
+            String clientQuestion = questionRaw.trim();
             // Достаём матрицу клиента (или рассчитываем и сохраняем, если её ещё нет)
             List<DestinyMatrix> matrices = matrixRepository.findByUserId(currentUser.getId());
             DestinyMatrix matrix = matrices.isEmpty()

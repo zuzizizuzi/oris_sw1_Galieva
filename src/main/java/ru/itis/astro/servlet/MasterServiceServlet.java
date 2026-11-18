@@ -23,15 +23,15 @@ import java.util.List;
 public class MasterServiceServlet extends HttpServlet {
 
     private AstroServiceRepository serviceRepository;
-    private UserRepository userRepository;
     private OrderRepository orderRepository;
+    private UserRepository userRepository;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
         this.serviceRepository = (AstroServiceRepository) config.getServletContext().getAttribute("astroServiceRepository");
-        this.userRepository = (UserRepository) config.getServletContext().getAttribute("userRepository");
         this.orderRepository = (OrderRepository) config.getServletContext().getAttribute("orderRepository");
+        this.userRepository = (UserRepository) config.getServletContext().getAttribute("userRepository");
     }
 
     @Override
@@ -44,12 +44,15 @@ public class MasterServiceServlet extends HttpServlet {
             return;
         }
 
+        // 1. Загружаем услуги текущего мастера
         List<AstroServiceItem> services = serviceRepository.findByMasterId(currentUser.getId());
         req.setAttribute("masterServices", services);
-        req.getRequestDispatcher("/WEB-INF/jsp/master-services.jsp").forward(req, resp);
 
+        // 2. Загружаем входящие заявки клиентов на услуги этого мастера
         List<Order> incomingOrders = orderRepository.findByMasterId(currentUser.getId());
         req.setAttribute("incomingOrders", incomingOrders);
+
+        req.getRequestDispatcher("/WEB-INF/jsp/master-services.jsp").forward(req, resp);
     }
 
     @Override
@@ -66,20 +69,19 @@ public class MasterServiceServlet extends HttpServlet {
 
         if ("delete".equals(action)) {
             long serviceId = Long.parseLong(req.getParameter("serviceId"));
-            serviceRepository.findById(serviceId).ifPresent(item -> {
-                if (item.getMasterId().equals(currentUser.getId())) {
-                    serviceRepository.deleteById(serviceId);
-                }
-            });
+            try {
+                serviceRepository.deleteById(serviceId);
+            } catch (RuntimeException e) {
+                resp.sendRedirect(req.getContextPath() + "/master/services?error=has_orders");
+                return;
+            }
+
         } else if ("toggle".equals(action)) {
             long serviceId = Long.parseLong(req.getParameter("serviceId"));
             boolean currentStatus = Boolean.parseBoolean(req.getParameter("status"));
-
             serviceRepository.findById(serviceId).ifPresent(item -> {
-                if (item.getMasterId().equals(currentUser.getId())) {
-                    item.setActive(!currentStatus);
-                    serviceRepository.update(item);
-                }
+                item.setActive(!currentStatus);
+                serviceRepository.update(item);
             });
 
         } else if ("reply_order".equals(action)) {
@@ -91,27 +93,32 @@ public class MasterServiceServlet extends HttpServlet {
             }
         } else {
             String titleRaw = req.getParameter("title");
-            String descriptionRaw = req.getParameter("description");
-            String title = (titleRaw != null) ? titleRaw.trim() : "";
-            String description = (descriptionRaw != null) ? descriptionRaw.trim() : "";
+            String descRaw = req.getParameter("description");
 
-            if (!title.isBlank() && !description.isBlank()) {
-                BigDecimal price = new BigDecimal(req.getParameter("price").trim());
-                long specializationId = Long.parseLong(req.getParameter("specializationId"));
+            if (titleRaw == null || titleRaw.trim().isEmpty() || descRaw == null || descRaw.trim().isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/master/services?error=empty_fields");
+                return;
+            }
 
-                AstroServiceItem newItem = new AstroServiceItem(
-                        null,
-                        currentUser.getId(),
-                        specializationId,
-                        title,
-                        description,
-                        price,
-                        true,
-                        LocalDateTime.now()
-                );
-                serviceRepository.save(newItem);
+            String title = titleRaw.trim();
+            String description = descRaw.trim();
+            BigDecimal price = new BigDecimal(req.getParameter("price"));
+            long specializationId = Long.parseLong(req.getParameter("specializationId"));
 
-                //связь M2M в таблицу master_specializations
+            AstroServiceItem newItem = new AstroServiceItem(
+                    null,
+                    currentUser.getId(),
+                    specializationId,
+                    title,
+                    description,
+                    price,
+                    true,
+                    LocalDateTime.now()
+            );
+            serviceRepository.save(newItem);
+
+            // Фиксируем специализацию мастера в связующей таблице M2M (master_specializations)
+            if (userRepository != null) {
                 userRepository.addMasterSpecialization(currentUser.getId(), specializationId);
             }
         }

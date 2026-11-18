@@ -1,10 +1,3 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: Surface
-  Date: 09.11.2026
-  Time: 19:47
-  To change this template use File | Settings | File Templates.
---%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="astro" tagdir="/WEB-INF/tags" %>
@@ -13,14 +6,16 @@
     <h1 class="page-title">Реестр астрологических услуг</h1>
     <p class="page-caption">Ранжирование специалистов на базе персонального астрологического резонанса</p>
 
-    <section class="calc-section" style="margin-bottom: 40px;">
+    <section class="calc-section calc-section-spaced">
         <div class="calc-wrapper">
             <div>
                 <div class="form-group">
                     <label for="birthDateInput">Дата рождения для калибровки</label>
                     <input type="date" id="birthDateInput" class="form-input" value="2000-01-01">
                 </div>
-                <button type="button" id="calcBtn" class="btn-primary btn-calc">Рассчитать узлы</button>
+                <button type="button" id="calcBtn" class="btn-primary btn-calc" data-context-path="${pageContext.request.contextPath}">
+                    Рассчитать узлы
+                </button>
             </div>
 
             <div>
@@ -60,7 +55,7 @@
         </div>
     </section>
 
-    <h2 style="font-family: var(--font-heading); font-size: 24px; margin-bottom: 20px;">Доступные консультации</h2>
+    <h2 class="section-heading">Доступные консультации</h2>
 
     <c:choose>
         <c:when test="${empty catalogItems}">
@@ -69,7 +64,7 @@
             </div>
         </c:when>
         <c:otherwise>
-            <div class="services-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
+            <div class="services-grid">
                 <c:forEach items="${catalogItems}" var="item">
                     <astro:serviceCard item="${item}" />
                 </c:forEach>
@@ -77,33 +72,5 @@
         </c:otherwise>
     </c:choose>
 
-    <script>
-        document.getElementById('calcBtn').addEventListener('click', function () {
-            const birthDate = document.getElementById('birthDateInput').value;
-            if (!birthDate) return;
-
-            fetch('${pageContext.request.contextPath}/api/matrix/calculate?birthDate=' + encodeURIComponent(birthDate))
-                .then(response => {
-                    if (!response.ok) throw new Error('Ошибка сети');
-                    return response.json();
-                })
-                .then(data => {
-                    document.getElementById('nodePortrait').innerText = data.portraitArcana;
-                    document.getElementById('nodeTalent').innerText = data.talentArcana;
-                    document.getElementById('nodeMaterial').innerText = data.materialArcana;
-                    document.getElementById('nodeComfort').innerText = data.comfortZoneArcana;
-
-                    document.getElementById('titlePortrait').innerText = data.portraitTitle;
-                    document.getElementById('titleTalent').innerText = data.talentTitle;
-                    document.getElementById('titleMaterial').innerText = data.materialTitle;
-                    document.getElementById('titleComfort').innerText = data.comfortZoneTitle;
-
-                    const descBox = document.getElementById('comfortDescriptionBox');
-                    document.getElementById('descTitle').innerText = data.comfortZoneTitle;
-                    document.getElementById('descText').innerText = data.comfortZoneMeaning;
-                    descBox.style.display = 'block';
-                })
-                .catch(err => console.error(err));
-        });
-    </script>
+    <script src="${pageContext.request.contextPath}/static/js/matrix-calc.js?v=1"></script>
 </astro:layout>

@@ -28,7 +28,7 @@ public class OrderRepository {
                     "ORDER BY o.created_at DESC";
 
     private  static final String SQL_UPDATE_RESPONSE =
-            "UPDATE orders SET master_response = ?, status = ?, WHERE id=?";
+            "UPDATE orders SET master_response = ?, status = ? WHERE id = ?";
 
     private final DataSource dataSource;
 
