@@ -8,21 +8,33 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import ru.itis.astro.model.AstroServiceItem;
+import ru.itis.astro.model.DestinyMatrix;
+import ru.itis.astro.model.Order;
 import ru.itis.astro.model.User;
 import ru.itis.astro.repository.AstroServiceRepository;
+import ru.itis.astro.repository.DestinyMatrixRepository;
+import ru.itis.astro.repository.OrderRepository;
+import ru.itis.astro.service.MatrixCalculatorService;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 
 @WebServlet("/order")
 public class OrderServlet extends HttpServlet {
 
     private AstroServiceRepository serviceRepository;
+    private OrderRepository orderRepository;
+    private DestinyMatrixRepository matrixRepository;
+    private MatrixCalculatorService calculatorService;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
         this.serviceRepository = (AstroServiceRepository) config.getServletContext().getAttribute("astroServiceRepository");
+        this.orderRepository = (OrderRepository) config.getServletContext().getAttribute("orderRepository");
+        this.matrixRepository = (DestinyMatrixRepository) config.getServletContext().getAttribute("destinyMatrixRepository");
+        this.calculatorService = (MatrixCalculatorService) config.getServletContext().getAttribute("matrixCalculatorService");
     }
 
     @Override
@@ -78,21 +90,53 @@ public class OrderServlet extends HttpServlet {
         }
 
         String serviceIdParam = req.getParameter("serviceId");
-        if (serviceIdParam != null && !serviceIdParam.isBlank()) {
-            try {
-                long serviceId = Long.parseLong(serviceIdParam);
-                Optional<AstroServiceItem> serviceOpt = serviceRepository.findById(serviceId);
-
-                // Защита от прямого POST-запроса на свой же товар
-                if (serviceOpt.isPresent() && serviceOpt.get().getMasterId().equals(currentUser.getId())) {
-                    resp.sendRedirect(req.getContextPath() + "/catalog?error=self_order");
-                    return;
-                }
-            } catch (NumberFormatException ignored) {
-            }
+        if (serviceIdParam == null || serviceIdParam.isBlank()) {
+            resp.sendRedirect(req.getContextPath() + "/catalog");
+            return;
         }
 
-        // Перенаправление по паттерну PRG
-        resp.sendRedirect(req.getContextPath() + "/order?success=true");
+        try {
+            long serviceId = Long.parseLong(serviceIdParam);
+            Optional<AstroServiceItem> serviceOpt = serviceRepository.findById(serviceId);
+
+            if (serviceOpt.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/catalog");
+                return;
+            }
+
+            AstroServiceItem service = serviceOpt.get();
+
+            // Защита от прямого POST-запроса на свой же товар
+            if (service.getMasterId().equals(currentUser.getId())) {
+                resp.sendRedirect(req.getContextPath() + "/catalog?error=self_order");
+                return;
+            }
+
+            String questionRaw = req.getParameter("question");
+            String clientQuestion = (questionRaw != null && !questionRaw.isBlank())
+                    ? questionRaw.trim()
+                    : "Консультация по матрице";
+
+            // Достаём матрицу клиента (или рассчитываем и сохраняем, если её ещё нет)
+            List<DestinyMatrix> matrices = matrixRepository.findByUserId(currentUser.getId());
+            DestinyMatrix matrix = matrices.isEmpty()
+                    ? matrixRepository.save(calculatorService.calculateMatrix(
+                        currentUser.getId(), "Моя Матрица", currentUser.getBirthDate()))
+                    : matrices.get(0);
+
+            Order order = new Order();
+            order.setClientId(currentUser.getId());
+            order.setServiceId(service.getId());
+            order.setMatrixId(matrix.getId());
+            order.setPriceAtPurchase(service.getPrice());
+            order.setClientQuestion(clientQuestion);
+            order.setStatus("NEW");
+
+            orderRepository.save(order);
+            resp.sendRedirect(req.getContextPath() + "/order?success=true");
+
+        } catch (NumberFormatException e) {
+            resp.sendRedirect(req.getContextPath() + "/catalog");
+        }
     }
 }

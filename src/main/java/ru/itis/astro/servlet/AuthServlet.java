@@ -69,8 +69,10 @@ public class AuthServlet extends HttpServlet {
 
         Optional<User> userOpt = userService.authenticate(email.trim(), password);
         if (userOpt.isPresent()) {
+            User safeUser = userOpt.get();
+            safeUser.setPasswordHash(null); // Не храним хеш пароля в HttpSession!
             HttpSession session = req.getSession(true);
-            session.setAttribute("currentUser", userOpt.get());
+            session.setAttribute("currentUser", safeUser);
             resp.sendRedirect(req.getContextPath() + "/catalog");
         } else {
             req.setAttribute("errorMessage", "Неверный адрес почты или пароль");
@@ -87,14 +89,17 @@ public class AuthServlet extends HttpServlet {
         String bio = req.getParameter("bio");
 
         try {
-            LocalDate birthDate = LocalDate.parse(birthDateStr);
-            User registeredUser = userService.register(name, email, password, role, birthDate, bio);
+            String cleanName = (name != null) ? name.trim() : "";
+            String cleanEmail = (email != null) ? email.trim() : "";
+            String cleanBio = (bio != null) ? bio.trim() : null;
 
-            // Сразу сохраняем пользователя в сессию и перенаправляем в каталог (PRG)
+            LocalDate birthDate = LocalDate.parse(birthDateStr);
+            User registeredUser = userService.register(cleanName, cleanEmail, password, role, birthDate, cleanBio);
+            registeredUser.setPasswordHash(null); // Не храним хеш пароля в HttpSession!
+
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", registeredUser);
             resp.sendRedirect(req.getContextPath() + "/catalog");
-
         } catch (DateTimeParseException e) {
             req.setAttribute("errorMessage", "Некорректная дата рождения");
             req.getRequestDispatcher("/WEB-INF/jsp/register.jsp").forward(req, resp);

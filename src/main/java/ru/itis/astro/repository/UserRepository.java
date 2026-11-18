@@ -2,9 +2,9 @@ package ru.itis.astro.repository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.itis.astro.config.DatabaseConfig;
 import ru.itis.astro.model.User;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +33,21 @@ public class UserRepository implements CrudRepository<User, Long> {
     private static final String SQL_DELETE =
             "DELETE FROM users WHERE id = ?";
 
+    private static final String SQL_ADD_MASTER_SPEC =
+            "INSERT INTO master_specializations (master_id, specialization_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
+
+    private static final String SQL_FIND_SPEC_IDS_BY_MASTER =
+            "SELECT specialization_id FROM master_specializations WHERE master_id = ?";
+
+    private final DataSource dataSource;
+
+    public UserRepository(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
     @Override
     public User save(User user) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_INSERT)) {
 
             stmt.setString(1, user.getName());
@@ -60,7 +72,7 @@ public class UserRepository implements CrudRepository<User, Long> {
     }
 
     public Optional<User> findByEmail(String email) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_BY_EMAIL)) {
 
             stmt.setString(1, email);
@@ -79,14 +91,13 @@ public class UserRepository implements CrudRepository<User, Long> {
 
     @Override
     public Optional<User> findById(Long id) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
             stmt.setLong(1, id);
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    //построчное чтение колонок из sql ответа и создание user
                     return Optional.of(mapRowToUser(rs));
                 }
             }
@@ -100,7 +111,7 @@ public class UserRepository implements CrudRepository<User, Long> {
     @Override
     public List<User> findAll() {
         List<User> users = new ArrayList<>();
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_ALL);
              ResultSet rs = stmt.executeQuery()) {
 
@@ -116,7 +127,7 @@ public class UserRepository implements CrudRepository<User, Long> {
 
     @Override
     public void update(User user) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_UPDATE)) {
 
             stmt.setString(1, user.getName());
@@ -133,7 +144,7 @@ public class UserRepository implements CrudRepository<User, Long> {
 
     @Override
     public void deleteById(Long id) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_DELETE)) {
 
             stmt.setLong(1, id);
@@ -142,6 +153,36 @@ public class UserRepository implements CrudRepository<User, Long> {
         } catch (SQLException e) {
             log.error("Ошибка при удалении пользователя id={}", id, e);
             throw new RuntimeException("Не удалось удалить пользователя", e);
+        }
+    }
+
+    public void addMasterSpecialization(Long masterId, Long specializationId) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(SQL_ADD_MASTER_SPEC)) {
+            stmt.setLong(1, masterId);
+            stmt.setLong(2, specializationId);
+            stmt.executeUpdate();
+            log.info("Специализация id={} привязана к мастеру id={}", specializationId, masterId);
+        } catch (SQLException e) {
+            log.error("Ошибка привязки специализации {} к мастеру {}", specializationId, masterId, e);
+            throw new RuntimeException("Ошибка сохранения специализации мастера", e);
+        }
+    }
+
+    public List<Long> findSpecializationIdsByMaster(Long masterId) {
+        List<Long> ids = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(SQL_FIND_SPEC_IDS_BY_MASTER)) {
+            stmt.setLong(1, masterId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getLong("specialization_id"));
+                }
+            }
+            return ids;
+        } catch (SQLException e) {
+            log.error("Ошибка чтения специализаций мастера id={}", masterId, e);
+            throw new RuntimeException("Ошибка чтения специализаций мастера", e);
         }
     }
 

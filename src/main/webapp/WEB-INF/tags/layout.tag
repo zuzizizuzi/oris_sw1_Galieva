@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${title} | Астромаркет</title>
+    <title><c:out value="${title}"/> | Астромаркет</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css?v=2">
 </head>
 <body>
@@ -21,10 +21,10 @@
             <c:choose>
                 <c:when test="${not empty sessionScope.currentUser}">
                     <c:if test="${sessionScope.currentUser.role == 'MASTER'}">
-                        <a href="${pageContext.request.contextPath}/master/services" class="nav-link-active">Услуги</a>
+                        <a href="${pageContext.request.contextPath}/master/services" class="nav-link-active">Услуги и заявки</a>
                     </c:if>
                     <div class="auth-block">
-                        <span class="user-label">Кабинет: <span class="user-name">${sessionScope.currentUser.name}</span></span>
+                        <span class="user-label">Кабинет: <span class="user-name"><c:out value="${sessionScope.currentUser.name}"/></span></span>
                         <a href="${pageContext.request.contextPath}/auth?action=logout">Выйти</a>
                     </div>
                 </c:when>
@@ -45,7 +45,7 @@
 
 <footer class="site-footer">
     <div class="footer-container">
-        <span>(c) Астромаркет. Все права защищены.</span>
+        <span>(c) Астромаркет. Ваши права защищены, звезды за вас постоят.</span>
         <div class="footer-nav">
             <a href="${pageContext.request.contextPath}/terms">Пользовательское соглашение</a>
             <a href="${pageContext.request.contextPath}/privacy">Политика конфиденциальности</a>

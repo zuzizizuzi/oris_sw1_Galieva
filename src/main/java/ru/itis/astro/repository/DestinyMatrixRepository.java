@@ -2,13 +2,12 @@ package ru.itis.astro.repository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.itis.astro.config.DatabaseConfig;
 import ru.itis.astro.model.DestinyMatrix;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class DestinyMatrixRepository {
 
@@ -24,8 +23,14 @@ public class DestinyMatrixRepository {
                     "comfort_zone_arcana, karmic_tail_1, karmic_tail_2, karmic_tail_3, calculated_at " +
                     "FROM destiny_matrices WHERE user_id = ? ORDER BY calculated_at DESC";
 
+    private final DataSource dataSource;
+
+    public DestinyMatrixRepository(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
     public DestinyMatrix save(DestinyMatrix matrix) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_INSERT)) {
 
             if (matrix.getUserId() != null) {
@@ -59,7 +64,7 @@ public class DestinyMatrixRepository {
 
     public List<DestinyMatrix> findByUserId(Long userId) {
         List<DestinyMatrix> list = new ArrayList<>();
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_BY_USER_ID)) {
 
             stmt.setLong(1, userId);

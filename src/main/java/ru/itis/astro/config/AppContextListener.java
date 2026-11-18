@@ -6,13 +6,17 @@ import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.itis.astro.repository.ArcanaRepository;
 import ru.itis.astro.repository.AstroServiceRepository;
 import ru.itis.astro.repository.DestinyMatrixRepository;
+import ru.itis.astro.repository.OrderRepository;
 import ru.itis.astro.repository.UserRepository;
 import ru.itis.astro.service.AstroMatchingService;
 import ru.itis.astro.service.CatalogService;
 import ru.itis.astro.service.MatrixCalculatorService;
 import ru.itis.astro.service.UserService;
+
+import javax.sql.DataSource;
 
 @WebListener
 public class AppContextListener implements ServletContextListener {
@@ -24,26 +28,25 @@ public class AppContextListener implements ServletContextListener {
         log.info("Инициализация ServletContext и регистрация зависимостей...");
         ServletContext ctx = sce.getServletContext();
 
-        //Инициализация пула HikariCP
-        DatabaseConfig.getDataSource();
+        DataSource dataSource = DatabaseConfig.getDataSource();
 
-        //Репозитории
-        UserRepository userRepo = new UserRepository();
-        AstroServiceRepository serviceRepo = new AstroServiceRepository();
-        DestinyMatrixRepository matrixRepo = new DestinyMatrixRepository();
+        UserRepository userRepo = new UserRepository(dataSource);
+        AstroServiceRepository serviceRepo = new AstroServiceRepository(dataSource);
+        DestinyMatrixRepository matrixRepo = new DestinyMatrixRepository(dataSource);
+        ArcanaRepository arcanaRepo = new ArcanaRepository(dataSource);
+        OrderRepository orderRepo = new OrderRepository(dataSource);
 
-        //Расчётные модули
         MatrixCalculatorService matrixCalculator = new MatrixCalculatorService();
         AstroMatchingService astroMatching = new AstroMatchingService();
 
-        //Прикладные сервисы
         UserService userService = new UserService(userRepo, matrixRepo, matrixCalculator);
         CatalogService catalogService = new CatalogService(serviceRepo, userRepo, matrixRepo, astroMatching);
 
-        //Сохранение в ServletContext (IoC контейнер приложения)
         ctx.setAttribute("userRepository", userRepo);
         ctx.setAttribute("astroServiceRepository", serviceRepo);
         ctx.setAttribute("destinyMatrixRepository", matrixRepo);
+        ctx.setAttribute("arcanaRepository", arcanaRepo);
+        ctx.setAttribute("orderRepository", orderRepo);
         ctx.setAttribute("matrixCalculatorService", matrixCalculator);
         ctx.setAttribute("astroMatchingService", astroMatching);
         ctx.setAttribute("userService", userService);

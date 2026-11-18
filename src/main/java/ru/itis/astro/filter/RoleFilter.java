@@ -33,6 +33,7 @@ public class RoleFilter implements Filter {
 
         // пускаем только MASTER
         if ("MASTER".equals(currentUser.getRole())) {
+            log.info(currentUser.getPasswordHash());
             chain.doFilter(request, response);
         } else {
             log.warn("Попытка несанкционированного доступа в кабинет мастера пользователем id={}, role={}",

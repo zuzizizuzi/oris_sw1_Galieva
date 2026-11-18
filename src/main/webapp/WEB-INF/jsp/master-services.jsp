@@ -1,34 +1,28 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: Surface
-  Date: 09.11.2026
-  Time: 21:23
-  To change this template use File | Settings | File Templates.
---%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="astro" tagdir="/WEB-INF/tags" %>
 
 <astro:layout title="Управление услугами">
     <h1 class="page-title">Кабинет мастера: Управление услугами</h1>
-    <p class="page-caption">Добавление, редактирование статуса и удаление астрологических консультаций</p>
+    <p class="page-caption">Добавление, редактирование статуса, удаление консультаций и работа с заявками клиентов</p>
 
-    <!-- Секция CREATE: Форма добавления новой услуги -->
-    <section class="calc-section" style="margin-bottom: 32px;">
-        <h2 style="font-family: var(--font-heading); font-size: 24px; margin-bottom: 20px;">Новая услуга</h2>
+    <section class="calc-section section-block">
+        <h2 class="section-heading">Новая услуга</h2>
         <form method="post" action="${pageContext.request.contextPath}/master/services">
-            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px; margin-bottom: 16px;">
-                <div class="form-group" style="margin-bottom: 0;">
+            <div class="form-grid-3">
+                <div class="form-group form-group-compact">
                     <label for="title">Название услуги</label>
                     <input type="text" id="title" name="title" class="form-input" placeholder="Например: Разбор кармического узла" required>
                 </div>
-                <div class="form-group" style="margin-bottom: 0;">
+
+                <div class="form-group form-group-compact">
                     <label for="price">Стоимость (₽)</label>
                     <input type="number" id="price" name="price" class="form-input" placeholder="3000" min="100" step="50" required>
                 </div>
-                <div class="form-group" style="margin-bottom: 0;">
+
+                <div class="form-group form-group-compact">
                     <label for="specializationId">Ключевой Аркан специализации</label>
-                    <select id="specializationId" name="specializationId" class="form-input" style="cursor: pointer;">
+                    <select id="specializationId" name="specializationId" class="form-input select-pointer">
                         <option value="1">1. Маг (Лидерство и созидание)</option>
                         <option value="2">2. Верховная Жрица (Интуиция и тайна)</option>
                         <option value="3">3. Императрица (Изобилие и семья)</option>
@@ -60,62 +54,111 @@
                 <textarea id="description" name="description" class="form-input" rows="2" placeholder="Краткое описание консультации" required></textarea>
             </div>
 
-            <button type="submit" class="btn-primary" style="padding: 12px 24px;">Опубликовать услугу</button>
+            <button type="submit" class="btn-primary">Опубликовать услугу</button>
         </form>
     </section>
 
-    <!-- Секция READ, UPDATE, DELETE: Таблица текущих услуг мастера -->
-    <h2 style="font-family: var(--font-heading); font-size: 24px; margin-bottom: 16px;">Реестр ваших позиций</h2>
+    <h2 class="section-heading">Реестр ваших позиций</h2>
     <c:choose>
         <c:when test="${empty masterServices}">
-            <div class="alert-message">У вас пока нет добавленных услуг. Заполните форму выше для публикации первого разбора.</div>
+            <div class="alert-message section-block">У вас пока нет добавленных услуг. Заполните форму выше для публикации первого разбора.</div>
         </c:when>
         <c:otherwise>
-            <table class="data-table">
+            <table class="data-table section-block">
                 <thead>
                 <tr>
-                    <th style="width: 50px;">ID</th>
+                    <th class="col-id">ID</th>
                     <th>Название</th>
                     <th>Стоимость</th>
                     <th>Статус</th>
-                    <th style="text-align: right;">Действия</th>
+                    <th class="col-actions">Действия</th>
                 </tr>
                 </thead>
                 <tbody>
                 <c:forEach items="${masterServices}" var="srv">
                     <tr>
-                        <td style="color: var(--text-muted);">${srv.id}</td>
+                        <td class="col-id"><c:out value="${srv.id}"/></td>
                         <td>
-                            <strong style="color: var(--text-primary);">${srv.title}</strong>
-                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">${srv.description}</div>
+                            <div class="item-title"><c:out value="${srv.title}"/></div>
+                            <div class="item-subtext"><c:out value="${srv.description}"/></div>
                         </td>
-                        <td>${srv.price} ₽</td>
+                        <td><c:out value="${srv.price}"/> ₽</td>
                         <td>
-                                <span style="font-size: 12px; padding: 2px 6px; border: 1px solid var(--border-color); ${srv.active ? 'color: var(--accent);' : 'color: var(--text-muted);'}">
-                                        ${srv.active ? 'Активна' : 'В архиве'}
-                                </span>
+                            <span class="status-badge ${srv.active ? 'status-badge-active' : ''}">
+                                    ${srv.active ? 'Активна' : 'В архиве'}
+                            </span>
                         </td>
-                        <td style="text-align: right;">
-                            <div style="display: inline-flex; gap: 8px;">
-                                <!-- Переключение активности (UPDATE) -->
-                                <form method="post" action="${pageContext.request.contextPath}/master/services" style="margin: 0;">
+                        <td class="col-actions">
+                            <div class="actions-row">
+                                <form method="post" action="${pageContext.request.contextPath}/master/services" class="inline-form">
                                     <input type="hidden" name="action" value="toggle">
                                     <input type="hidden" name="serviceId" value="${srv.id}">
                                     <input type="hidden" name="status" value="${srv.active}">
-                                    <button type="submit" class="btn-primary" style="padding: 6px 12px; font-size: 11px;">
+                                    <button type="submit" class="btn-primary btn-sm">
                                             ${srv.active ? 'В архив' : 'Активировать'}
                                     </button>
                                 </form>
 
-                                <!-- Удаление (DELETE) -->
-                                <form method="post" action="${pageContext.request.contextPath}/master/services" style="margin: 0;" onsubmit="return confirm('Удалить позицию безвозвратно?');">
+                                <form method="post" action="${pageContext.request.contextPath}/master/services" class="inline-form" onsubmit="return confirm('Удалить позицию безвозвратно?');">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="serviceId" value="${srv.id}">
-                                    <button type="submit" class="btn-primary" style="padding: 6px 12px; font-size: 11px; border-color: #8b3a3a; color: #d67a7a;">
+                                    <button type="submit" class="btn-primary btn-sm btn-danger">
                                         Удалить
                                     </button>
                                 </form>
                             </div>
+                        </td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
+        </c:otherwise>
+    </c:choose>
+
+    <h2 class="section-heading">Входящие заявки от клиентов</h2>
+    <c:choose>
+        <c:when test="${empty incomingOrders}">
+            <div class="alert-message">Пока нет входящих заявок от клиентов.</div>
+        </c:when>
+        <c:otherwise>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th class="col-id">№</th>
+                    <th>Услуга / Матрица</th>
+                    <th>Вопрос клиента</th>
+                    <th>Статус</th>
+                    <th class="col-reply">Разбор мастера</th>
+                </tr>
+                </thead>
+                <tbody>
+                <c:forEach items="${incomingOrders}" var="ord">
+                    <tr>
+                        <td class="col-id">#<c:out value="${ord.id}"/></td>
+                        <td>
+                            <div class="item-title">Услуга ID: <c:out value="${ord.serviceId}"/></div>
+                            <div class="item-subtext">Матрица ID: <c:out value="${ord.matrixId}"/> • <c:out value="${ord.priceAtPurchase}"/> ₽</div>
+                        </td>
+                        <td class="item-title"><c:out value="${ord.clientQuestion}"/></td>
+                        <td>
+                            <span class="status-badge ${ord.status == 'COMPLETED' ? 'status-badge-active' : ''}">
+                                <c:out value="${ord.status == 'COMPLETED' ? 'Выполнен' : 'Новая заявка'}"/>
+                            </span>
+                        </td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${ord.status == 'COMPLETED'}">
+                                    <div class="item-subtext"><c:out value="${ord.masterResponse}"/></div>
+                                </c:when>
+                                <c:otherwise>
+                                    <form method="post" action="${pageContext.request.contextPath}/master/services" class="reply-form">
+                                        <input type="hidden" name="action" value="reply_order">
+                                        <input type="hidden" name="orderId" value="${ord.id}">
+                                        <input type="text" name="masterResponse" class="form-input input-compact" placeholder="Напишите трактовку..." required>
+                                        <button type="submit" class="btn-primary btn-sm">Ответить</button>
+                                    </form>
+                                </c:otherwise>
+                            </c:choose>
                         </td>
                     </tr>
                 </c:forEach>

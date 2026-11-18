@@ -28,7 +28,7 @@ public class UserService {
     }
 
     public User register(String name, String email, String plainPassword, String role, LocalDate birthDate, String bio) {
-        if (email == null || email.isBlank() || plainPassword == null || plainPassword.length() < 4) {
+        if (name == null || name.isBlank() || email == null || email.isBlank() || plainPassword == null || plainPassword.length() < 4) {
             throw new IllegalArgumentException("Некорректный email или слишком короткий пароль");
         }
         if (userRepository.findByEmail(email).isPresent()) {

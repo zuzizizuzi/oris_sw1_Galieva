@@ -7,33 +7,28 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import ru.itis.astro.config.DatabaseConfig;
 import ru.itis.astro.dto.MatrixPreviewDto;
 import ru.itis.astro.model.DestinyMatrix;
+import ru.itis.astro.repository.ArcanaRepository;
 import ru.itis.astro.service.MatrixCalculatorService;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.HashMap;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 
 @WebServlet("/api/matrix/calculate")
 public class MatrixAjaxServlet extends HttpServlet {
 
     private MatrixCalculatorService calculatorService;
+    private ArcanaRepository arcanaRepository;
     private ObjectMapper objectMapper;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        this.calculatorService = (MatrixCalculatorService) config.getServletContext().getAttribute("matrixService");
-        if (this.calculatorService == null) {
-            this.calculatorService = new MatrixCalculatorService();
-        }
+        this.calculatorService = (MatrixCalculatorService) config.getServletContext().getAttribute("matrixCalculatorService");
+        this.arcanaRepository = (ArcanaRepository) config.getServletContext().getAttribute("arcanaRepository");
         this.objectMapper = new ObjectMapper();
     }
 
@@ -49,11 +44,10 @@ public class MatrixAjaxServlet extends HttpServlet {
         }
 
         try {
-            LocalDate birthDate = LocalDate.parse(birthDateStr);
+            LocalDate birthDate = LocalDate.parse(birthDateStr.trim());
             DestinyMatrix matrix = calculatorService.calculateMatrix(null, "Preview", birthDate);
 
-            // Достаем тексты арканов из справочника arcana_handbook
-            Map<Integer, String[]> handbook = loadArcanaDetails();
+            Map<Integer, String[]> handbook = arcanaRepository.findAllDetails();
 
             MatrixPreviewDto dto = new MatrixPreviewDto();
             dto.setPortraitArcana(matrix.getPortraitArcana());
@@ -74,26 +68,12 @@ public class MatrixAjaxServlet extends HttpServlet {
 
             resp.getWriter().write(objectMapper.writeValueAsString(dto));
 
+        } catch (DateTimeParseException e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().write("{\"error\":\"Некорректный формат даты\"}");
         } catch (Exception e) {
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             resp.getWriter().write("{\"error\":\"Ошибка расчета матрицы\"}");
         }
-    }
-
-    private Map<Integer, String[]> loadArcanaDetails() {
-        Map<Integer, String[]> map = new HashMap<>();
-        String sql = "SELECT arcana_number, title, short_meaning FROM arcana_handbook";
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            while (rs.next()) {
-                map.put(rs.getInt("arcana_number"), new String[]{
-                        rs.getString("title"),
-                        rs.getString("short_meaning")
-                });
-            }
-        } catch (SQLException ignored) {
-        }
-        return map;
     }
 }

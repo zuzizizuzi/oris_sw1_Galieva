@@ -2,9 +2,9 @@ package ru.itis.astro.repository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.itis.astro.config.DatabaseConfig;
 import ru.itis.astro.model.AstroServiceItem;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,9 +37,15 @@ public class AstroServiceRepository implements CrudRepository<AstroServiceItem, 
     private static final String SQL_DELETE =
             "DELETE FROM astro_services WHERE id = ?";
 
+    private final DataSource dataSource;
+
+    public AstroServiceRepository(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
     @Override
     public AstroServiceItem save(AstroServiceItem item) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_INSERT)) {
 
             stmt.setLong(1, item.getMasterId());
@@ -65,7 +71,7 @@ public class AstroServiceRepository implements CrudRepository<AstroServiceItem, 
 
     @Override
     public Optional<AstroServiceItem> findById(Long id) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_BY_ID)) {
 
             stmt.setLong(1, id);
@@ -89,7 +95,7 @@ public class AstroServiceRepository implements CrudRepository<AstroServiceItem, 
 
     public List<AstroServiceItem> findActiveServices() {
         List<AstroServiceItem> items = new ArrayList<>();
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_ACTIVE);
              ResultSet rs = stmt.executeQuery()) {
 
@@ -105,7 +111,7 @@ public class AstroServiceRepository implements CrudRepository<AstroServiceItem, 
 
     public List<AstroServiceItem> findByMasterId(Long masterId) {
         List<AstroServiceItem> items = new ArrayList<>();
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_FIND_BY_MASTER_ID)) {
 
             stmt.setLong(1, masterId);
@@ -124,7 +130,7 @@ public class AstroServiceRepository implements CrudRepository<AstroServiceItem, 
 
     @Override
     public void update(AstroServiceItem item) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_UPDATE)) {
 
             stmt.setLong(1, item.getSpecializationId());
@@ -144,7 +150,7 @@ public class AstroServiceRepository implements CrudRepository<AstroServiceItem, 
 
     @Override
     public void deleteById(Long id) {
-        try (Connection conn = DatabaseConfig.getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(SQL_DELETE)) {
 
             stmt.setLong(1, id);

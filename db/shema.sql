@@ -38,7 +38,7 @@ CREATE TABLE specializations (
 CREATE TABLE master_specializations (
     master_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     specialization_id BIGINT NOT NULL REFERENCES specializations(id) ON DELETE CASCADE,
-    PRIMARY KEY KEY (master_id, specialization_id)
+    PRIMARY KEY (master_id, specialization_id)
 );
 
 --услуги мастера(для crud)

@@ -13,10 +13,8 @@
     <h1 class="page-title">Реестр астрологических услуг</h1>
     <p class="page-caption">Ранжирование специалистов на базе персонального астрологического резонанса</p>
 
-    <!-- Блок интерактивного калькулятора матрицы -->
     <section class="calc-section" style="margin-bottom: 40px;">
         <div class="calc-wrapper">
-            <!-- Форма ввода даты -->
             <div>
                 <div class="form-group">
                     <label for="birthDateInput">Дата рождения для калибровки</label>
@@ -25,7 +23,6 @@
                 <button type="button" id="calcBtn" class="btn-primary btn-calc">Рассчитать узлы</button>
             </div>
 
-            <!-- Сетка из 4 ячеек узлов матрицы -->
             <div>
                 <div class="nodes-grid">
                     <div class="node-box">
@@ -53,10 +50,9 @@
                     </div>
                 </div>
 
-                <!-- Блок трактовки зоны комфорта -->
                 <div id="comfortDescriptionBox" class="comfort-description-box">
                     <div class="comfort-description-header">
-                        Зона комфорта души: <span id="descTitle"></span>
+                        Зона комфорта души (ваш основной аркан): <span id="descTitle"></span>
                     </div>
                     <div id="descText" class="comfort-description-text"></div>
                 </div>
@@ -64,7 +60,6 @@
         </div>
     </section>
 
-    <!-- Блок вывода каталога услуг мастеров -->
     <h2 style="font-family: var(--font-heading); font-size: 24px; margin-bottom: 20px;">Доступные консультации</h2>
 
     <c:choose>
@@ -82,7 +77,6 @@
         </c:otherwise>
     </c:choose>
 
-    <!-- JS-обработчик кнопки расчета -->
     <script>
         document.getElementById('calcBtn').addEventListener('click', function () {
             const birthDate = document.getElementById('birthDateInput').value;

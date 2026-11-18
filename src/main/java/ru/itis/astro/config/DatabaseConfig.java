@@ -31,32 +31,32 @@ public class DatabaseConfig {
         return dataSource;
     }
 
-    //выдача соединения репозиториям
-    public static Connection getConnection() throws SQLException {
-        return getDataSource().getConnection();
-    }
-
     private static void initDataSource() {
         Properties props = new Properties();
         //читаем из resources
         try (InputStream input = DatabaseConfig.class.getClassLoader().getResourceAsStream("db.properties")) {
             if (input == null) {
-                log.error("Файл db.properties не найден в каталоге resources!");
+                //log.error("Файл db.properties не найден в каталоге resources!");
                 throw new IllegalStateException("Конфигурационный файл db.properties отсутствует");
             }
             props.load(input);
         } catch (IOException e) {
-            log.error("Ошибка при чтении db.properties", e);
+            //log.error("Ошибка при чтении db.properties", e);
             throw new RuntimeException("Не удалось загрузить настройки БД", e);
         }
+        String dbUrl = getEnvOrProp("DB_URL", props, "db.url");
+        String dbUser = getEnvOrProp("DB_USERNAME", props, "db.username");
+        String dbPassword = getEnvOrProp("DB_PASSWORD", props, "db.password");
 
+        if (dbPassword == null || dbPassword.isBlank()) {
+            throw new IllegalStateException("Пароль БД не задан! Укажите переменную окружения DB_PASSWORD.");
+        }
         //настройка параметров
         HikariConfig config = new HikariConfig();
         config.setDriverClassName(props.getProperty("db.driver"));
-        config.setJdbcUrl(props.getProperty("db.url"));
-        config.setUsername(props.getProperty("db.username"));
-        config.setPassword(props.getProperty("db.password"));
-
+        config.setJdbcUrl(dbUrl);
+        config.setUsername(dbUser);
+        config.setPassword(dbPassword);
         // Ограничения и тайм-ауты пула
         int poolSize = Integer.parseInt(props.getProperty("db.pool.size", "10"));
         config.setMaximumPoolSize(poolSize);
@@ -65,10 +65,15 @@ public class DatabaseConfig {
         config.setMaxLifetime(1800000);     // 30 минут максимального жизненного цикла одного коннекта
 
         dataSource = new HikariDataSource(config);
-        log.info("HikariCP успешно запущен. Пул на {} соединений к {}", poolSize, props.getProperty("db.url"));
+        log.info("HikariCP успешно запущен. Пул на {} соединений к {}", poolSize, dbUrl);
     }
 
-    //грамотное закрытие сессии при остановке томката
+    private static String getEnvOrProp(String envKey, Properties props, String propKey) {
+        String envVal = System.getenv(envKey);
+        return (envVal != null && !envVal.isBlank()) ? envVal : props.getProperty(propKey);
+    }
+
+    //закрытие сессии при остановке томката
     public static synchronized void shutdown() {
         if (dataSource != null && !dataSource.isClosed()) {
             dataSource.close();
