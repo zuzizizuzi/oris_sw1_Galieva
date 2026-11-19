@@ -35,7 +35,6 @@ public class UserService {
             throw new IllegalArgumentException("Пользователь с таким email уже существует");
         }
 
-        // Хешируем пароль с солью перед сохранением в PostgreSQL
         String passwordHash = BCrypt.hashpw(plainPassword, BCrypt.gensalt(10));
 
         User user = new User();
@@ -48,7 +47,6 @@ public class UserService {
 
         user = userRepository.save(user);
 
-        // Бизнес-логика: автоматически генерируем и привязываем первую матрицу владельца
         if (birthDate != null) {
             DestinyMatrix primaryMatrix = calculatorService.calculateMatrix(user.getId(), "Моя натальная карта", birthDate);
             matrixRepository.save(primaryMatrix);

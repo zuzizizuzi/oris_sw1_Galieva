@@ -22,19 +22,15 @@ public class MatrixCalculatorService {
         return number;
     }
 
-    //рассчет матрицы судьбы
     public DestinyMatrix calculateMatrix(Long userId, String label, LocalDate birthDate) {
         if (birthDate == null) {
             throw new IllegalArgumentException("Дата рождения не может быть пустой");
         }
 
-        //Портрет личности (День рождения)
         int portrait = reduceTo22(birthDate.getDayOfMonth());
 
-        //Высшая суть и таланты (Месяц рождения)
         int talent = reduceTo22(birthDate.getMonthValue());
 
-        //Материальная карма (Сумма цифр года рождения)
         int yearSum = 0;
         int tempYear = birthDate.getYear();
         while (tempYear > 0) {
@@ -43,13 +39,10 @@ public class MatrixCalculatorService {
         }
         int material = reduceTo22(yearSum);
 
-        //Кармический хвост (Низ ромба: Сумма дня, месяца и года)
         int karmicBottom = reduceTo22(portrait + talent + material);
 
-        //Зона комфорта души (Центр ромба: Сумма 4 вершин)
         int center = reduceTo22(portrait + talent + material + karmicBottom);
 
-        //Узлы кармического хвоста
         int karmicNode2 = reduceTo22(karmicBottom + center);
         int karmicNode3 = reduceTo22(karmicBottom + karmicNode2);
 

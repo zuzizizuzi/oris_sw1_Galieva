@@ -32,7 +32,6 @@ public class CatalogService {
         List<AstroServiceItem> services = serviceRepository.findActiveServices();
         List<MasterMatchDto> catalogItems = new ArrayList<>();
 
-        //Находим главную матрицу клиента для вычисления мэтчинга
         DestinyMatrix clientMatrix = null;
         //проверка на авторизированного пользователя
         if (currentUser != null) {
@@ -46,10 +45,8 @@ public class CatalogService {
         for (AstroServiceItem item : services) {
             User master = userRepository.findById(item.getMasterId()).orElse(null);
 
-            // Расчет совместимости (по умолчанию 50% для гостей)
             int matchPercent = 50;
             if (clientMatrix != null) {
-                // В качестве аркана специализации берем ID аркана (приводим к диапазону 1-22)
                 int resonantArcana = (int) (item.getSpecializationId() > 0 ? ((item.getSpecializationId() - 1) % 22) + 1 : 1);
                 matchPercent = matchingService.calculateCompatibility(clientMatrix, resonantArcana);
             }
@@ -57,7 +54,6 @@ public class CatalogService {
             catalogItems.add(new MasterMatchDto(item, master, matchPercent));
         }
 
-        // Ранжируем каталог: сначала карточки с наивысшей совместимостью
         catalogItems.sort((a, b) -> Integer.compare(b.getMatchPercentage(), a.getMatchPercentage()));
         return catalogItems;
     }
