@@ -7,11 +7,8 @@ import jakarta.servlet.annotation.WebListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.itis.astro.repository.*;
-import ru.itis.astro.repository.jdbс.*;
-import ru.itis.astro.service.AstroMatchingService;
-import ru.itis.astro.service.CatalogService;
-import ru.itis.astro.service.MatrixCalculatorService;
-import ru.itis.astro.service.UserService;
+import ru.itis.astro.repository.jdbc.*;
+import ru.itis.astro.service.*;
 
 import javax.sql.DataSource;
 
@@ -27,7 +24,7 @@ public class AppContextListener implements ServletContextListener {
 
         DataSource dataSource = DatabaseConfig.getDataSource();
 
-        JdbсUserRepository userRepo = new JdbсUserRepository(dataSource);
+        UserRepository userRepo = new JdbсUserRepository(dataSource);
         AstroServiceRepository serviceRepo = new JdbcAstroServiceRepository(dataSource);
         DestinyMatrixRepository matrixRepo = new JdbcDestinyMatrixRepository(dataSource);
         ArcanaRepository arcanaRepo = new JdbcArcanaRepository(dataSource);
@@ -38,18 +35,18 @@ public class AppContextListener implements ServletContextListener {
 
         UserService userService = new UserService(userRepo, matrixRepo, matrixCalculator);
         CatalogService catalogService = new CatalogService(serviceRepo, userRepo, matrixRepo, astroMatching);
+        MasterService masterService = new MasterService(serviceRepo, userRepo, orderRepo);
+        OrderService orderService = new OrderService(serviceRepo, orderRepo, matrixRepo, matrixCalculator);
+        ArcanaService arcanaService = new ArcanaService(arcanaRepo);
 
-        ctx.setAttribute("userRepository", userRepo);
-        ctx.setAttribute("astroServiceRepository", serviceRepo);
-        ctx.setAttribute("destinyMatrixRepository", matrixRepo);
-        ctx.setAttribute("arcanaRepository", arcanaRepo);
-        ctx.setAttribute("orderRepository", orderRepo);
         ctx.setAttribute("matrixCalculatorService", matrixCalculator);
-        ctx.setAttribute("astroMatchingService", astroMatching);
         ctx.setAttribute("userService", userService);
         ctx.setAttribute("catalogService", catalogService);
+        ctx.setAttribute("masterService", masterService);
+        ctx.setAttribute("orderService", orderService);
+        ctx.setAttribute("arcanaService", arcanaService);
 
-        log.info("Все сервисы и репозитории успешно зарегистрированы в ServletContext");
+        log.info("Все сервисы успешно зарегистрированы в ServletContext");
     }
 
     @Override

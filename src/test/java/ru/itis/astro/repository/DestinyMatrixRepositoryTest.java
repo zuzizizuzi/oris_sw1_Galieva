@@ -7,7 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.DestinyMatrix;
-import ru.itis.astro.repository.jdbс.JdbcDestinyMatrixRepository;
+import ru.itis.astro.repository.jdbc.JdbcDestinyMatrixRepository;
 
 import javax.sql.DataSource;
 import java.sql.*;

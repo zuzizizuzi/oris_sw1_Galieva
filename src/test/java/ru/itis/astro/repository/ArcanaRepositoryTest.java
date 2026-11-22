@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.itis.astro.repository.jdbс.JdbcArcanaRepository;
+import ru.itis.astro.repository.jdbc.JdbcArcanaRepository;
 
 import javax.sql.DataSource;
 import java.sql.Connection;

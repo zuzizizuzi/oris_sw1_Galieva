@@ -1,4 +1,4 @@
-package ru.itis.astro.repository.jdbс;
+package ru.itis.astro.repository.jdbc;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

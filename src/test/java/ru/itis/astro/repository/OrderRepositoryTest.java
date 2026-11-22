@@ -7,7 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.Order;
-import ru.itis.astro.repository.jdbс.JdbcOrderRepository;
+import ru.itis.astro.repository.jdbc.JdbcOrderRepository;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;

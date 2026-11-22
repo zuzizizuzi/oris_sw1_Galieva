@@ -14,6 +14,7 @@ class MatrixCalculatorServiceTest {
     private MatrixCalculatorService calculator;
     private AstroMatchingService matcher;
 
+
     @BeforeEach
     void setUp() {
         calculator = new MatrixCalculatorService();

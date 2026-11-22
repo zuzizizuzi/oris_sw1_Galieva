@@ -6,7 +6,7 @@ import ru.itis.astro.model.DestinyMatrix;
 import ru.itis.astro.model.User;
 import ru.itis.astro.repository.AstroServiceRepository;
 import ru.itis.astro.repository.DestinyMatrixRepository;
-import ru.itis.astro.repository.jdbс.JdbсUserRepository;
+import ru.itis.astro.repository.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,12 +14,12 @@ import java.util.List;
 public class CatalogService {
 
     private final AstroServiceRepository serviceRepository;
-    private final JdbсUserRepository userRepository;
+    private final UserRepository userRepository;
     private final DestinyMatrixRepository matrixRepository;
     private final AstroMatchingService matchingService;
 
     public CatalogService(AstroServiceRepository serviceRepository,
-                          JdbсUserRepository userRepository,
+                          UserRepository userRepository,
                           DestinyMatrixRepository matrixRepository,
                           AstroMatchingService matchingService) {
         this.serviceRepository = serviceRepository;
@@ -33,11 +33,9 @@ public class CatalogService {
         List<MasterMatchDto> catalogItems = new ArrayList<>();
 
         DestinyMatrix clientMatrix = null;
-        //проверка на авторизированного пользователя
         if (currentUser != null) {
             List<DestinyMatrix> matrices = matrixRepository.findByUserId(currentUser.getId());
             if (!matrices.isEmpty()) {
-                //первая сохраненная матрица клиента
                 clientMatrix = matrices.get(0);
             }
         }

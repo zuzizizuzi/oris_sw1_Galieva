@@ -7,7 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.User;
-import ru.itis.astro.repository.jdbс.JdbсUserRepository;
+import ru.itis.astro.repository.jdbc.JdbсUserRepository;
 
 import javax.sql.DataSource;
 import java.sql.*;

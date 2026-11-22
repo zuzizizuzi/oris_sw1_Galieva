@@ -12,7 +12,7 @@ import ru.itis.astro.model.DestinyMatrix;
 import ru.itis.astro.model.User;
 import ru.itis.astro.repository.AstroServiceRepository;
 import ru.itis.astro.repository.DestinyMatrixRepository;
-import ru.itis.astro.repository.jdbс.JdbсUserRepository;
+import ru.itis.astro.repository.jdbc.JdbсUserRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
