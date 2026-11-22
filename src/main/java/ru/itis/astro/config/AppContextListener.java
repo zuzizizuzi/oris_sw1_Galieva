@@ -6,11 +6,8 @@ import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.itis.astro.repository.ArcanaRepository;
-import ru.itis.astro.repository.AstroServiceRepository;
-import ru.itis.astro.repository.DestinyMatrixRepository;
-import ru.itis.astro.repository.OrderRepository;
-import ru.itis.astro.repository.UserRepository;
+import ru.itis.astro.repository.*;
+import ru.itis.astro.repository.jdbс.*;
 import ru.itis.astro.service.AstroMatchingService;
 import ru.itis.astro.service.CatalogService;
 import ru.itis.astro.service.MatrixCalculatorService;
@@ -30,11 +27,11 @@ public class AppContextListener implements ServletContextListener {
 
         DataSource dataSource = DatabaseConfig.getDataSource();
 
-        UserRepository userRepo = new UserRepository(dataSource);
-        AstroServiceRepository serviceRepo = new AstroServiceRepository(dataSource);
-        DestinyMatrixRepository matrixRepo = new DestinyMatrixRepository(dataSource);
-        ArcanaRepository arcanaRepo = new ArcanaRepository(dataSource);
-        OrderRepository orderRepo = new OrderRepository(dataSource);
+        JdbсUserRepository userRepo = new JdbсUserRepository(dataSource);
+        AstroServiceRepository serviceRepo = new JdbcAstroServiceRepository(dataSource);
+        DestinyMatrixRepository matrixRepo = new JdbcDestinyMatrixRepository(dataSource);
+        ArcanaRepository arcanaRepo = new JdbcArcanaRepository(dataSource);
+        OrderRepository orderRepo = new JdbcOrderRepository(dataSource);
 
         MatrixCalculatorService matrixCalculator = new MatrixCalculatorService();
         AstroMatchingService astroMatching = new AstroMatchingService();

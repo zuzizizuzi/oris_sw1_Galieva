@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.Order;
+import ru.itis.astro.repository.jdbс.JdbcOrderRepository;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
@@ -41,7 +42,7 @@ class OrderRepositoryTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        orderRepository = new OrderRepository(dataSource);
+        orderRepository = new JdbcOrderRepository(dataSource);
         when(dataSource.getConnection()).thenReturn(connection);
         when(connection.prepareStatement(anyString())).thenReturn(preparedStatement);
     }

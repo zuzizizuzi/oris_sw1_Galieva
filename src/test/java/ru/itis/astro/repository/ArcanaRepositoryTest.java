@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ru.itis.astro.repository.jdbс.JdbcArcanaRepository;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -37,7 +38,7 @@ class ArcanaRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        arcanaRepository = new ArcanaRepository(dataSource);
+        arcanaRepository = new JdbcArcanaRepository(dataSource);
     }
 
     @Test

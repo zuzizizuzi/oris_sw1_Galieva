@@ -12,7 +12,7 @@ import ru.itis.astro.model.DestinyMatrix;
 import ru.itis.astro.model.User;
 import ru.itis.astro.repository.AstroServiceRepository;
 import ru.itis.astro.repository.DestinyMatrixRepository;
-import ru.itis.astro.repository.UserRepository;
+import ru.itis.astro.repository.jdbс.JdbсUserRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,7 +30,7 @@ class CatalogServiceTest {
     private AstroServiceRepository serviceRepository;
 
     @Mock
-    private UserRepository userRepository;
+    private JdbсUserRepository userRepository;
 
     @Mock
     private DestinyMatrixRepository matrixRepository;

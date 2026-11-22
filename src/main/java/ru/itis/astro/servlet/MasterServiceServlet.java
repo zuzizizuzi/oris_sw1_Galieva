@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import ru.itis.astro.model.AstroServiceItem;
 import ru.itis.astro.model.Order;
 import ru.itis.astro.model.User;
-import ru.itis.astro.repository.AstroServiceRepository;
+import ru.itis.astro.repository.jdbс.JdbcAstroServiceRepository;
 import ru.itis.astro.repository.OrderRepository;
 import ru.itis.astro.repository.UserRepository;
 
@@ -22,14 +22,14 @@ import java.util.List;
 @WebServlet("/master/services")
 public class MasterServiceServlet extends HttpServlet {
 
-    private AstroServiceRepository serviceRepository;
+    private JdbcAstroServiceRepository serviceRepository;
     private OrderRepository orderRepository;
     private UserRepository userRepository;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        this.serviceRepository = (AstroServiceRepository) config.getServletContext().getAttribute("astroServiceRepository");
+        this.serviceRepository = (JdbcAstroServiceRepository) config.getServletContext().getAttribute("astroServiceRepository");
         this.orderRepository = (OrderRepository) config.getServletContext().getAttribute("orderRepository");
         this.userRepository = (UserRepository) config.getServletContext().getAttribute("userRepository");
     }
@@ -44,11 +44,9 @@ public class MasterServiceServlet extends HttpServlet {
             return;
         }
 
-        // 1. Загружаем услуги текущего мастера
         List<AstroServiceItem> services = serviceRepository.findByMasterId(currentUser.getId());
         req.setAttribute("masterServices", services);
 
-        // 2. Загружаем входящие заявки клиентов на услуги этого мастера
         List<Order> incomingOrders = orderRepository.findByMasterId(currentUser.getId());
         req.setAttribute("incomingOrders", incomingOrders);
 

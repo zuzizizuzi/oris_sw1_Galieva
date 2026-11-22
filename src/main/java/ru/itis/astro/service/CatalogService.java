@@ -6,7 +6,7 @@ import ru.itis.astro.model.DestinyMatrix;
 import ru.itis.astro.model.User;
 import ru.itis.astro.repository.AstroServiceRepository;
 import ru.itis.astro.repository.DestinyMatrixRepository;
-import ru.itis.astro.repository.UserRepository;
+import ru.itis.astro.repository.jdbс.JdbсUserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,12 +14,12 @@ import java.util.List;
 public class CatalogService {
 
     private final AstroServiceRepository serviceRepository;
-    private final UserRepository userRepository;
+    private final JdbсUserRepository userRepository;
     private final DestinyMatrixRepository matrixRepository;
     private final AstroMatchingService matchingService;
 
     public CatalogService(AstroServiceRepository serviceRepository,
-                          UserRepository userRepository,
+                          JdbсUserRepository userRepository,
                           DestinyMatrixRepository matrixRepository,
                           AstroMatchingService matchingService) {
         this.serviceRepository = serviceRepository;

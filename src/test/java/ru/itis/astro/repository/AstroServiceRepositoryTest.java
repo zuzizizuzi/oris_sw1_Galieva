@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.AstroServiceItem;
+import ru.itis.astro.repository.jdbс.JdbcAstroServiceRepository;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
@@ -33,12 +34,12 @@ class AstroServiceRepositoryTest {
     @Mock
     private ResultSet resultSet;
 
-    private AstroServiceRepository astroServiceRepository;
+    private JdbcAstroServiceRepository astroServiceRepository;
 
     @BeforeEach
     void setUp() throws SQLException {
         when(dataSource.getConnection()).thenReturn(connection);
-        astroServiceRepository = new AstroServiceRepository(dataSource);
+        astroServiceRepository = new JdbcAstroServiceRepository(dataSource);
     }
 
     @Test

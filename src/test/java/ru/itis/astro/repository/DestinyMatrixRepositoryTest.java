@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.DestinyMatrix;
+import ru.itis.astro.repository.jdbс.JdbcDestinyMatrixRepository;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -38,7 +39,7 @@ class DestinyMatrixRepositoryTest {
     @BeforeEach
     void setUp() throws SQLException {
         when(dataSource.getConnection()).thenReturn(connection);
-        matrixRepository = new DestinyMatrixRepository(dataSource);
+        matrixRepository = new JdbcDestinyMatrixRepository(dataSource);
     }
 
     @Test

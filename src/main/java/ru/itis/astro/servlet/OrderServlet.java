@@ -11,8 +11,8 @@ import ru.itis.astro.model.AstroServiceItem;
 import ru.itis.astro.model.DestinyMatrix;
 import ru.itis.astro.model.Order;
 import ru.itis.astro.model.User;
-import ru.itis.astro.repository.AstroServiceRepository;
 import ru.itis.astro.repository.DestinyMatrixRepository;
+import ru.itis.astro.repository.jdbс.JdbcAstroServiceRepository;
 import ru.itis.astro.repository.OrderRepository;
 import ru.itis.astro.service.MatrixCalculatorService;
 
@@ -23,7 +23,7 @@ import java.util.Optional;
 @WebServlet("/order")
 public class OrderServlet extends HttpServlet {
 
-    private AstroServiceRepository serviceRepository;
+    private JdbcAstroServiceRepository serviceRepository;
     private OrderRepository orderRepository;
     private DestinyMatrixRepository matrixRepository;
     private MatrixCalculatorService calculatorService;
@@ -31,7 +31,7 @@ public class OrderServlet extends HttpServlet {
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        this.serviceRepository = (AstroServiceRepository) config.getServletContext().getAttribute("astroServiceRepository");
+        this.serviceRepository = (JdbcAstroServiceRepository) config.getServletContext().getAttribute("astroServiceRepository");
         this.orderRepository = (OrderRepository) config.getServletContext().getAttribute("orderRepository");
         this.matrixRepository = (DestinyMatrixRepository) config.getServletContext().getAttribute("destinyMatrixRepository");
         this.calculatorService = (MatrixCalculatorService) config.getServletContext().getAttribute("matrixCalculatorService");

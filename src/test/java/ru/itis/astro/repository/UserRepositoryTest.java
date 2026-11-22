@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.itis.astro.model.User;
+import ru.itis.astro.repository.jdbс.JdbсUserRepository;
 
 import javax.sql.DataSource;
 import java.sql.*;
@@ -38,7 +39,7 @@ class UserRepositoryTest {
     @BeforeEach
     void setUp() throws SQLException {
         when(dataSource.getConnection()).thenReturn(connection);
-        userRepository = new UserRepository(dataSource);
+        userRepository = new JdbсUserRepository(dataSource);
     }
 
     @Test

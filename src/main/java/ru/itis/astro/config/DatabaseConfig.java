@@ -57,7 +57,7 @@ public class DatabaseConfig {
         config.setJdbcUrl(dbUrl);
         config.setUsername(dbUser);
         config.setPassword(dbPassword);
-        // Ограничения и тайм-ауты пула
+        //тайм-ауты пула
         int poolSize = Integer.parseInt(props.getProperty("db.pool.size", "10"));
         config.setMaximumPoolSize(poolSize);
         config.setConnectionTimeout(30000); // 30 секунд ожидания свободного коннекта

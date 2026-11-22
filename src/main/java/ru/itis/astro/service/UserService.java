@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import ru.itis.astro.model.DestinyMatrix;
 import ru.itis.astro.model.User;
 import ru.itis.astro.repository.DestinyMatrixRepository;
-import ru.itis.astro.repository.UserRepository;
+import ru.itis.astro.repository.jdbс.JdbсUserRepository;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -15,11 +15,11 @@ public class UserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
-    private final UserRepository userRepository;
+    private final JdbсUserRepository userRepository;
     private final DestinyMatrixRepository matrixRepository;
     private final MatrixCalculatorService calculatorService;
 
-    public UserService(UserRepository userRepository,
+    public UserService(JdbсUserRepository userRepository,
                        DestinyMatrixRepository matrixRepository,
                        MatrixCalculatorService calculatorService) {
         this.userRepository = userRepository;
